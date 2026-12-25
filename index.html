@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>28/12/2007 • شذوذتي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --wine: #5b0f22;
+      --wine-dark: #340712;
+      --silver: #eef1f5;
+      --silver-2: #d4dbe3;
+      --slate: #4c5563;
+      --text: #221015;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Cairo", system-ui, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(91, 15, 34, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 88%, rgba(76, 85, 99, 0.28), transparent 50%),
+        linear-gradient(160deg, #dde2e8 0%, #c4ccd6 100%);
+      overflow-x: hidden;
+    }
+
+    /* شاشة القفل */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at top, rgba(91, 15, 34, 0.35), transparent 55%),
+        linear-gradient(160deg, #252a32 0%, #15181d 100%);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .lock-screen.unlocked {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 380px;
+      background: rgba(238, 241, 245, 0.94);
+      border: 1.5px solid rgba(91, 15, 34, 0.35);
+      border-radius: 28px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .lock-time {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--wine);
+      line-height: 1.1;
+    }
+
+    .lock-date {
+      font-size: 13px;
+      color: var(--slate);
+      font-weight: 700;
+      margin: 6px 0 18px;
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 2px solid var(--wine);
+      background: transparent;
+      transition: 0.2s;
+    }
+
+    .dot.filled { background: var(--wine); }
+
+    .pin-msg {
+      min-height: 22px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--wine);
+      margin-bottom: 12px;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .key {
+      border: none;
+      border-radius: 16px;
+      padding: 14px 0;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 800;
+      background: #fff;
+      color: var(--wine);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+    }
+
+    .key:active { transform: scale(0.95); }
+
+    .key.sub {
+      font-size: 12px;
+      background: var(--silver-2);
+      color: var(--slate);
+    }
+
+    /* الصفحة الرئيسية */
+    .app {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 26px 16px 70px;
+    }
+
+    /* الظرف والقطة */
+    .envelope-stage {
+      text-align: center;
+      padding: 18px 0 10px;
+    }
+
+    .cat-bubble {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--silver);
+      color: var(--wine);
+      border: 1.5px solid var(--wine);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 24px rgba(52, 7, 18, 0.14);
+      animation: floatCat 2.2s ease-in-out infinite;
+    }
+
+    @keyframes floatCat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .envelope-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 350px;
+      height: 225px;
+      margin: 0 auto;
+      cursor: pointer;
+      perspective: 900px;
+    }
+
+    .env-body {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(155deg, var(--wine) 0%, var(--wine-dark) 100%);
+      border-radius: 24px;
+      box-shadow: 0 22px 45px rgba(52, 7, 18, 0.35);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #f3f4f6;
+      padding: 16px;
+    }
+
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 122px;
+      background: linear-gradient(180deg, #74152d 0%, var(--wine) 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 3;
+    }
+
+    .envelope-wrap.open .env-flap {
+      transform: rotateX(175deg);
+    }
+
+    .env-heart {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--silver);
+      color: var(--wine);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      z-index: 4;
+      margin-top: 26px;
+    }
+
+    .env-tag {
+      margin-top: 10px;
+      font-size: 11px;
+      letter-spacing: 2px;
+      font-weight: 800;
+      color: #e2e8f0;
+      z-index: 4;
+    }
+
+    .env-date {
+      margin-top: 4px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      z-index: 4;
+    }
+
+    /* محتوى الظرف بعد الفتح */
+    .letter-content {
+      display: none;
+      margin-top: 20px;
+      animation: reveal 0.55s ease;
+    }
+
+    .letter-content.open { display: block; }
+
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: linear-gradient(180deg, #f8fafc 0%, var(--silver) 100%);
+      border: 1px solid rgba(91, 15, 34, 0.22);
+      border-radius: 24px;
+      padding: 22px 18px;
+      box-shadow: 0 16px 36px rgba(34, 16, 21, 0.12);
+      margin-top: 16px;
+    }
+
+    .en-title {
+      direction: ltr;
+      text-align: center;
+      color: var(--wine);
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0 0 10px;
+    }
+
+    .en-sub {
+      direction: ltr;
+      text-align: center;
+      color: var(--slate);
+      font-size: 13.5px;
+      margin: 0 0 14px;
+      font-weight: 700;
+    }
+
+    .ar-msg {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 2;
+      white-space: pre-line;
+      text-align: center;
+    }
+
+    /* قرص الأغنية */
+    .vinyl-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .disc {
+      width: 92px;
+      height: 92px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, var(--silver) 0 14%, var(--wine) 14% 33%, #181a1f 34% 100%);
+      border: 3px solid var(--slate);
+      position: relative;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      animation: spinDisc 6s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .disc.playing { animation-play-state: running; }
+
+    .disc::after {
+      content: "";
+      position: absolute;
+      inset: 50%;
+      width: 12px;
+      height: 12px;
+      margin: -6px 0 0 -6px;
+      border-radius: 50%;
+      background: var(--wine-dark);
+    }
+
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .disc-info { flex: 1; }
+
+    .disc-label {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--wine);
+      margin: 0 0 4px;
+    }
+
+    .disc-sub {
+      font-size: 12.5px;
+      color: var(--slate);
+      margin: 0 0 10px;
+      font-weight: 600;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-wine {
+      background: linear-gradient(135deg, var(--wine), var(--wine-dark));
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(52, 7, 18, 0.25);
+    }
+
+    .btn-slate {
+      background: linear-gradient(135deg, var(--slate), #333a45);
+      color: #fff;
+    }
+
+    /* الصور والفيديوهات */
+    .media-head {
+      text-align: center;
+      margin-top: 24px;
+    }
+
+    .media-head h2 {
+      margin: 0;
+      color: var(--wine);
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .media-head p {
+      margin: 5px 0 0;
+      color: var(--slate);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .media-item {
+      margin-top: 14px;
+      background: var(--silver);
+      border-radius: 20px;
+      padding: 10px;
+      border: 1px solid rgba(91, 15, 34, 0.18);
+      box-shadow: 0 10px 24px rgba(34, 16, 21, 0.1);
+    }
+
+    .media-item img,
+    .media-item video {
+      width: 100%;
+      border-radius: 15px;
+      display: block;
+      background: #14161a;
+    }
+
+    .forever-banner {
+      margin-top: 16px;
+      text-align: center;
+      background: linear-gradient(135deg, var(--wine-dark), var(--wine));
+      color: #f8fafc;
+      padding: 14px 16px;
+      border-radius: 18px;
+      font-size: 18px;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(52, 7, 18, 0.25);
+    }
+
+    /* الرسالة السرية */
+    .secret-box {
+      display: none;
+      margin-top: 12px;
+      background: var(--silver);
+      border: 2px solid var(--wine);
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+      color: var(--wine);
+      font-weight: 700;
+      line-height: 1.95;
+      white-space: pre-line;
+    }
+
+    .secret-box.show { display: block; }
+
+    /* التورتة والشموع */
+    .cake-wrap {
+      text-align: center;
+    }
+
+    .cake {
+      width: 190px;
+      margin: 26px auto 14px;
+      position: relative;
+    }
+
+    .candles {
+      display: flex;
+      justify-content: center;
+      gap: 22px;
+      margin-bottom: 4px;
+    }
+
+    .candle {
+      width: 14px;
+      height: 44px;
+      border-radius: 6px;
+      background: repeating-linear-gradient(45deg, var(--wine), var(--wine) 6px, var(--silver-2) 6px, var(--silver-2) 12px);
+      position: relative;
+    }
+
+    .flame {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      width: 14px;
+      height: 22px;
+      margin-left: -7px;
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      background: radial-gradient(circle at 50% 70%, #fff3a1, #ff9d00 65%, #ff4d00);
+      box-shadow: 0 0 16px #ffae00;
+      animation: flicker 0.35s infinite alternate;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .cake.blown .flame {
+      opacity: 0;
+      transform: scale(0.2);
+      animation: none;
+    }
+
+    @keyframes flicker {
+      from { transform: scale(0.95) rotate(-3deg); }
+      to { transform: scale(1.08) rotate(3deg); }
+    }
+
+    .cake-layer-top {
+      height: 42px;
+      background: linear-gradient(180deg, #7c1831, var(--wine));
+      border-radius: 18px 18px 8px 8px;
+    }
+
+    .cake-layer-bottom {
+      height: 56px;
+      margin-top: 4px;
+      background: linear-gradient(180deg, var(--slate), #343b46);
+      border-radius: 10px 10px 22px 22px;
+    }
+
+    .cake-plate {
+      height: 14px;
+      margin-top: 6px;
+      background: var(--silver-2);
+      border-radius: 999px;
+    }
+
+    .cake-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .final-wish {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(91, 15, 34, 0.08);
+      border: 1.5px solid var(--wine);
+      color: var(--wine);
+      font-weight: 800;
+      direction: ltr;
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .final-wish.show { display: block; }
+  </style>
+</head>
+<body>
+  <!-- 1. شاشة القفل -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <div class="lock-time" id="clockTime">28/12</div>
+      <div class="lock-date">أدخلي الرقم السري لفتح المفاجأة (تلميح: يوم ميلادك 28)</div>
+      <div class="pin-dots" id="pinDots">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+      <div class="pin-msg" id="pinMsg">اكتبي 2812</div>
+      <div class="keypad" id="keypad">
+        <button class="key" data-k="1">1</button>
+        <button class="key" data-k="2">2</button>
+        <button class="key" data-k="3">3</button>
+        <button class="key" data-k="4">4</button>
+        <button class="key" data-k="5">5</button>
+        <button class="key" data-k="6">6</button>
+        <button class="key" data-k="7">7</button>
+        <button class="key" data-k="8">8</button>
+        <button class="key" data-k="9">9</button>
+        <button class="key sub" data-k="clear">مسح</button>
+        <button class="key" data-k="0">0</button>
+        <button class="key sub" data-k="skip">دخول</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app">
+    <!-- 2. الظرف والقطة -->
+    <div class="envelope-stage">
+      <div class="cat-bubble">🐱 دوسي عليا</div>
+
+      <div class="envelope-wrap" id="envelope" role="button" tabindex="0" aria-label="افتحي الظرف">
+        <div class="env-flap"></div>
+        <div class="env-body">
+          <div class="env-heart">💗</div>
+          <div class="env-tag">SPECIAL DAY</div>
+          <div class="env-date">28/12/2007</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. محتوى الظرف بعد الفتح -->
+    <div class="letter-content" id="letterContent">
+      <!-- الرسالة الإنجليزية + الرسالة الرئيسية -->
+      <div class="card">
+        <h1 class="en-title">My Letter, Baby</h1>
+        <p class="en-sub">This letter is for you — 28/12/2007</p>
+        <p class="ar-msg">شذوذتي حبيبتي كل سنه وانتي طيبه يا حبيبتي
+عارفه انك مش بتهتمي ب اعياد الميلاد بس اظن ان دا هيبقي احلي عيد ميلاد يعدي عليكي علشان عرفتينا 😂😘
+سورييي المهم نرجع لكلامنا بصي مش بعرف اقول كلام حلو كتير بس بجد بحمد ربنا أنه حكم في طريقي واني عرفتك طول عمري بحاول اخلي علاقاتي ب الناس سطحيه الا انتي عايزة اتعمق ف صحوبيتنا وناخد ع بعض ارتحت ليكي بجد اووي وحسيت انك شبهي ف كل حاجه تفكير وروح ودم كل حاجه مع اننا لسه عارفين بعض مش من كتير بس لما ربنا يريد خلنا نتقابل لسبب وان شاء الله يكون سبب خير ي حبيبتي ويجعلنا معمرين مع بعض كل ويجعل حياتك كلها خير وتكوين بصحه وسعاده واعلي المراتب دايما ي شذوذتي love you 🫂💗</p>
+      </div>
+
+      <!-- قرص الأغنية -->
+      <div class="card">
+        <div class="vinyl-box">
+          <div class="disc" id="disc"></div>
+          <div class="disc-info">
+            <p class="disc-label">أغنيتنا 💿</p>
+            <p class="disc-sub" id="songStatus">اضغطي لتشغيل song.mp3</p>
+            <button type="button" class="btn btn-wine" id="playSongBtn">تشغيل الأغنية</button>
+          </div>
+        </div>
+        <audio id="bgMusic" src="song.mp3" loop preload="metadata"></audio>
+      </div>
+
+      <!-- الصور والفيديوهات بالتسلسل المطلوب -->
+      <div class="media-head">
+        <h2>OUR PHOTOS &amp; VIDEOS</h2>
+        <p>لحظات قليلة بس بتفرق مع الناس الصح 🤍</p>
+      </div>
+
+      <div class="media-item">
+        <img src="photo1.jpg" alt="صورة 1" />
+      </div>
+
+      <div class="media-item">
+        <img src="photo2.jpg" alt="صورة 2" />
+      </div>
+
+      <div class="media-item">
+        <video class="mem-video" src="video1.mp4" controls playsinline preload="metadata"></video>
+      </div>
+
+      <div class="forever-banner">العمر كله سوا 🤍</div>
+
+      <div class="media-item">
+        <img src="photo3.jpg" alt="صورة 3" />
+      </div>
+
+      <div class="media-item">
+        <video class="mem-video" src="video2.mp4" controls playsinline preload="metadata"></video>
+      </div>
+
+      <!-- الرسالة السرية -->
+      <div class="card" style="text-align:center;">
+        <button type="button" class="btn btn-slate" style="width:100%;" id="secretBtn">SECRET MESSAGE</button>
+        <div class="secret-box" id="secretBox">في ناس بتعدي عادي وناس بتسيب اثر  وانتي من الناس الي عمرها م هتعدي عادي وهتسيب كل حاجه حلو مش متخيله اني قدرت الاقي صحبه فاهماني ومتفقين 
+خلاص مش عايزة احسدنا 😂 
+دا ميمنعش اني هقرفك 🙄😂🫂</div>
+      </div>
+
+      <!-- التورتة والشموع -->
+      <div class="card cake-wrap">
+        <h3 style="margin:0;color:var(--wine);font-weight:800;">انفخي عليها 🎂</h3>
+        <div class="cake" id="cake">
+          <div class="candles">
+            <div class="candle"><span class="flame"></span></div>
+            <div class="candle"><span class="flame"></span></div>
+            <div class="candle"><span class="flame"></span></div>
+          </div>
+          <div class="cake-layer-top"></div>
+          <div class="cake-layer-bottom"></div>
+          <div class="cake-plate"></div>
+        </div>
+
+        <div class="cake-actions">
+          <button type="button" class="btn btn-wine" id="blowBtn">🌬️ انفخي عليها</button>
+          <button type="button" class="btn btn-slate" id="micBtn">🎤 نفخ بالمايك</button>
+        </div>
+
+        <div class="final-wish" id="finalWish">
+          Your friend so loves you and she's so happy 'cause she knows you 💗
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // قفل الشاشة
+    const lockScreen = document.getElementById("lockScreen");
+    const dots = Array.from(document.querySelectorAll("#pinDots .dot"));
+    const pinMsg = document.getElementById("pinMsg");
+    let pin = "";
+    const CORRECT_PIN = "2812";
+
+    function updateDots() {
+      dots.forEach((d, i) => d.classList.toggle("filled", i < pin.length));
+    }
+
+    function unlock() {
+      lockScreen.classList.add("unlocked");
+    }
+
+    document.getElementById("keypad").addEventListener("click", (e) => {
+      const k = e.target.dataset.k;
+      if (!k) return;
+      if (k === "clear") { pin = ""; pinMsg.textContent = ""; updateDots(); return; }
+      if (k === "skip") { unlock(); return; }
+      if (pin.length < 4) {
+        pin += k;
+        updateDots();
+        if (pin.length === 4) {
+          if (pin === CORRECT_PIN) {
+            setTimeout(unlock, 220);
+          } else {
+            pinMsg.textContent = "جربي 2812";
+            pin = "";
+            setTimeout(updateDots, 260);
+          }
+        }
+      }
+    });
+
+    // فتح الظرف
+    const envelope = document.getElementById("envelope");
+    const letterContent = document.getElementById("letterContent");
+    function openEnvelope() {
+      envelope.classList.add("open");
+      letterContent.classList.add("open");
+    }
+    envelope.addEventListener("click", openEnvelope);
+    envelope.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") openEnvelope(); });
+
+    // قرص الأغنية
+    const bgMusic = document.getElementById("bgMusic");
+    const playSongBtn = document.getElementById("playSongBtn");
+    const disc = document.getElementById("disc");
+    const songStatus = document.getElementById("songStatus");
+    const videos = Array.from(document.querySelectorAll(".mem-video"));
+
+    playSongBtn.addEventListener("click", async () => {
+      if (bgMusic.paused) {
+        videos.forEach((v) => v.pause());
+        try {
+          await bgMusic.play();
+          disc.classList.add("playing");
+          playSongBtn.textContent = "إيقاف الأغنية";
+          songStatus.textContent = "شغالة دلوقتي 🎵";
+        } catch {
+          songStatus.textContent = "ارفعـي song.mp3 في نفس المستودع";
+        }
+      } else {
+        bgMusic.pause();
+        disc.classList.remove("playing");
+        playSongBtn.textContent = "تشغيل الأغنية";
+        songStatus.textContent = "متوقفة";
+      }
+    });
+
+    videos.forEach((v) => {
+      v.addEventListener("play", () => {
+        if (!bgMusic.paused) {
+          bgMusic.pause();
+          disc.classList.remove("playing");
+          playSongBtn.textContent = "تشغيل الأغنية";
+          song
